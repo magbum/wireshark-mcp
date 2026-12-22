@@ -8,6 +8,8 @@ version = "1.0.0"
 description = "MCP server that lets any AI client read, analyse, capture and edit network traffic with Wireshark"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["mcp>=2.4,<3", "cryptography>=42"]
 
 [project.optional-dependencies]

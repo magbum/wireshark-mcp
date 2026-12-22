@@ -21,7 +21,7 @@ You need [Wireshark](https://www.wireshark.org/download.html) (with TShark, whic
    python install.py
    ```
 
-3. The installer checks Wireshark and prints ready-made settings. Copy the block for your client and restart the client. The installer's messages are in Russian, but the settings it prints work as they are.
+3. The installer checks Wireshark and prints ready-made settings. Copy the block for your client and restart the client. Its messages are in English, or in Russian on a Russian system; `--lang en` or `--lang ru` chooses the language.
 
 The server finds Wireshark by itself, even if it is not installed on drive C.
 

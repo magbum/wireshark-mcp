@@ -1,105 +1,107 @@
 # Wireshark MCP
 
-MCP-сервер, который даёт нейросети доступ к Wireshark: читать дампы, искать, считать статистику, разбирать соединения, записывать и править трафик. Рассчитан на любой клиент с поддержкой MCP: Claude, Cursor, VS Code, Codex, Gemini CLI, LM Studio и другие. Проверен в Windows с Wireshark 4.6.
+**English** | [Русский](README.ru.md)
 
-## Установка
+An MCP server that gives AI assistants access to Wireshark: read captures, search packets, compute statistics, follow connections, and record and edit network traffic. It is built for any client that supports MCP: Claude, Cursor, VS Code, Codex, Gemini CLI, LM Studio and others. Tested on Windows with Wireshark 4.6.
 
-Нужны [Wireshark](https://www.wireshark.org/download.html) (вместе с TShark, он включён по умолчанию) и Python 3.11 или новее.
+## Installation
 
-1. Скачайте проект туда, где он останется, например в `C:\wireshark-mcp`. Если потом перенесёте папку, запустите установку ещё раз.
+You need [Wireshark](https://www.wireshark.org/download.html) (with TShark, which is included by default) and Python 3.11 or newer.
+
+1. Download the project to the place where it will stay, for example `C:\wireshark-mcp`. If you move the folder later, run the installer again.
 
    ```
    git clone https://github.com/magbum/wireshark-mcp C:\wireshark-mcp
    cd C:\wireshark-mcp
    ```
 
-2. Запустите установку:
+2. Run the installer:
 
    ```
    python install.py
    ```
 
-3. Установщик проверит Wireshark и напечатает готовые настройки. Скопируйте блок для своего клиента и перезапустите клиент.
+3. The installer checks Wireshark and prints ready-made settings. Copy the block for your client and restart the client. The installer's messages are in Russian, but the settings it prints work as they are.
 
-Wireshark сервер находит сам, даже если он стоит не на диске C.
+The server finds Wireshark by itself, even if it is not installed on drive C.
 
-## Что можно попросить
+## What you can ask
 
-- «Открой `D:\dumps\site.pcapng` и объясни, почему сайт тормозит».
-- «Кто сканировал порты в этом дампе?»
-- «Запиши 30 секунд трафика с Wi-Fi и расскажи, кто куда ходил».
-- «Достань все файлы, которые скачали по HTTP».
-- «Какие пароли в этом дампе ушли открытым текстом?»
+- "Open `D:\dumps\site.pcapng` and explain why the site is slow."
+- "Who was scanning ports in this capture?"
+- "Record 30 seconds of Wi-Fi traffic and tell me who connected where."
+- "Extract all files that were downloaded over HTTP."
+- "Which passwords were sent in clear text in this capture?"
 
-## Инструменты
+## Tools
 
-| Группа | Инструменты |
+| Group | Tools |
 |---|---|
-| Файлы и пакеты | `capture_info`, `list_capture_files`, `list_packets`, `get_packet`, `get_packet_bytes`, `extract_fields`, `count_packets`, `find_in_packets` |
-| Статистика | `protocol_hierarchy`, `conversations`, `endpoints`, `traffic_over_time`, `expert_info`, `response_times`, `packet_lengths`, `list_statistics`, `run_statistic` |
-| Соединения | `list_streams`, `follow_stream`, `tcp_health` |
-| Безопасность | `security_scan`, `http_requests`, `dns_queries`, `tls_sessions`, `find_credentials`, `extract_indicators` |
-| Запись трафика | `list_interfaces`, `validate_capture_filter`, `capture_packets`, `start_capture`, `capture_status`, `stop_capture` |
-| Правка дампов | `filter_capture`, `slice_capture`, `merge_captures`, `split_capture`, `remove_duplicates`, `convert_capture`, `shift_time`, `add_packet_comment`, `export_objects`, `import_hex`, `embed_tls_keys` |
-| Справочник | `wireshark_status`, `search_fields`, `list_protocols`, `validate_display_filter`, `list_decode_as` |
+| Files and packets | `capture_info`, `list_capture_files`, `list_packets`, `get_packet`, `get_packet_bytes`, `extract_fields`, `count_packets`, `find_in_packets` |
+| Statistics | `protocol_hierarchy`, `conversations`, `endpoints`, `traffic_over_time`, `expert_info`, `response_times`, `packet_lengths`, `list_statistics`, `run_statistic` |
+| Connections | `list_streams`, `follow_stream`, `tcp_health` |
+| Security | `security_scan`, `http_requests`, `dns_queries`, `tls_sessions`, `find_credentials`, `extract_indicators` |
+| Live capture | `list_interfaces`, `validate_capture_filter`, `capture_packets`, `start_capture`, `capture_status`, `stop_capture` |
+| Editing captures | `filter_capture`, `slice_capture`, `merge_captures`, `split_capture`, `remove_duplicates`, `convert_capture`, `shift_time`, `add_packet_comment`, `export_objects`, `import_hex`, `embed_tls_keys` |
+| Reference | `wireshark_status`, `search_fields`, `list_protocols`, `validate_display_filter`, `list_decode_as` |
 
-Есть и готовые сценарии (prompts): `analyze_capture`, `find_network_problems`, `security_review`, `capture_and_explain`, а также шпаргалка по фильтрам `wireshark://filters/cheatsheet`.
+There are also ready-made prompts, `analyze_capture`, `find_network_problems`, `security_review` and `capture_and_explain`, and a display filter cheat sheet at `wireshark://filters/cheatsheet`.
 
-## Настройки
+## Settings
 
-Все необязательны. Задаются как переменные окружения в блоке `env` настроек клиента.
+All settings are optional. Set them as environment variables in the `env` block of your client's configuration.
 
-| Переменная | Что делает | По умолчанию |
+| Variable | What it does | Default |
 |---|---|---|
-| `WIRESHARK_DIR` | Папка Wireshark, если сервер её не нашёл | ищет сам |
-| `WIRESHARK_MCP_WORK_DIR` | Куда складывать записи и результаты | `wireshark-mcp` во временной папке |
-| `WIRESHARK_MCP_ALLOWED_DIRS` | Разрешить файлы только из этих папок (в Windows через `;`, в Linux и macOS через `:`) | любые |
-| `WIRESHARK_MCP_ALLOW_CAPTURE` | `0` запрещает запись трафика | `1` |
-| `WIRESHARK_MCP_MAX_CAPTURE_SECONDS` | Самая долгая запись, в секундах | `3600` |
-| `WIRESHARK_MCP_TIMEOUT` | Сколько секунд ждать одну команду | `120` |
-| `WIRESHARK_MCP_MAX_OUTPUT_MB` | Сколько данных читать от одной команды | `64` |
-| `WIRESHARK_MCP_MAX_EXPORT_MB` | Сколько данных может извлечь один `export_objects` | `512` |
-| `WIRESHARK_MCP_TOOLS` | Какие группы инструментов включить, например `files,packets,stats`. Полезно, если клиент принимает не больше 40 инструментов. Группы: `reference`, `files`, `packets`, `stats`, `streams`, `security`, `capture`, `edit` | все |
-| `WIRESHARK_MCP_MAX_PROCESSES` | Сколько команд выполнять сразу | `4` |
+| `WIRESHARK_DIR` | Wireshark folder, if the server did not find it | found automatically |
+| `WIRESHARK_MCP_WORK_DIR` | Where captures and results are saved | `wireshark-mcp` in the temporary folder |
+| `WIRESHARK_MCP_ALLOWED_DIRS` | Allow only files in these folders (separated by `;` on Windows, `:` on Linux and macOS) | any |
+| `WIRESHARK_MCP_ALLOW_CAPTURE` | `0` turns live capture off | `1` |
+| `WIRESHARK_MCP_MAX_CAPTURE_SECONDS` | Longest capture, in seconds | `3600` |
+| `WIRESHARK_MCP_TIMEOUT` | How many seconds one command may take | `120` |
+| `WIRESHARK_MCP_MAX_OUTPUT_MB` | How much output to read from one command | `64` |
+| `WIRESHARK_MCP_MAX_EXPORT_MB` | How much data one `export_objects` call may extract | `512` |
+| `WIRESHARK_MCP_TOOLS` | Which tool groups to offer, for example `files,packets,stats`. Useful if your client accepts no more than 40 tools. Groups: `reference`, `files`, `packets`, `stats`, `streams`, `security`, `capture`, `edit` | all |
+| `WIRESHARK_MCP_MAX_PROCESSES` | How many commands may run at once | `4` |
 
-Рабочая папка по умолчанию временная, система может её очистить. Важные записи сохраняйте в свою папку.
+The default work folder is temporary, and the system may clean it up. Save important captures to a folder of your own.
 
-### Клиенты, которым нужен адрес
+### Clients that connect by URL
 
 ```
 .venv\Scripts\python.exe -m wireshark_mcp --transport http --port 8765
 ```
 
-Адрес для клиента: `http://127.0.0.1:8765/mcp`. Сервер принимает подключения только с этого же компьютера, потому что пароля у этого режима нет.
+The address for the client is `http://127.0.0.1:8765/mcp`. The server accepts connections only from the same computer, because this mode has no password.
 
-## Безопасность и приватность
+## Security and privacy
 
-- Нейросеть видит содержимое пакетов, которые запрашивает. Если модель облачная, эти данные уходят её владельцу.
-- Найденные пароли скрыты звёздочками, пока вы явно не попросите показать их (`reveal`). Но в самих пакетах (`follow_stream`, `get_packet`) они видны как есть.
-- Записывайте только трафик, на который у вас есть право.
-- Исходные дампы не меняются: результат всегда пишется в новый файл, а существующий заменяется только с `overwrite`.
-- Сервер открывает только дампы: ключи, документы и конфиги он не прочитает. Писать может только файлы дампов, а извлечённые файлы кладёт в новую или пустую папку. В папки самого Wireshark запись закрыта.
-- Сетевые пути вида `\\сервер\папка` закрыты, пока вы не добавите их в `WIRESHARK_MCP_ALLOWED_DIRS`.
-- Чтобы ограничить сервер одной папкой, задайте `WIRESHARK_MCP_ALLOWED_DIRS`.
-- Файлы из `export_objects` пришли из сети и могут быть вредоносными. Сервер их не открывает, и вам не стоит без проверки.
+- The AI sees the contents of the packets it asks for. If the model runs in the cloud, that data goes to its provider.
+- Passwords that are found are masked until you explicitly ask to see them (`reveal`). In the packets themselves (`follow_stream`, `get_packet`) they are visible as they are.
+- Capture only traffic that you have the right to capture.
+- Original captures are never changed: results always go to a new file, and an existing file is replaced only with `overwrite`.
+- The server opens only captures, not keys, documents or configuration files. It writes only capture files, and puts extracted files into a new or empty folder. Writing into Wireshark's own folders is blocked.
+- Network paths such as `\\server\folder` are blocked until you add them to `WIRESHARK_MCP_ALLOWED_DIRS`.
+- To limit the server to one folder, set `WIRESHARK_MCP_ALLOWED_DIRS`.
+- Files from `export_objects` came from the network and may be malicious. The server never opens them, and you should not open them unchecked either.
 
-## Если что-то не так
+## Troubleshooting
 
-- **«tshark was not found»**: установите Wireshark с компонентом TShark или задайте `WIRESHARK_DIR`.
-- **Проверить сервер:** `.venv\Scripts\python.exe -m wireshark_mcp --check`.
-- **Не видно интерфейсов:** в Windows нужен Npcap (ставится вместе с Wireshark). В Linux добавьте себя в группу `wireshark`.
-- **Долго отвечает на большом дампе:** сначала вырежьте нужное через `filter_capture` или `slice_capture`.
-- **`pip` или Python зависает в Windows:** обычно не отвечает служба WMI, помогает перезагрузка. Сам сервер и `install.py` от неё не зависят.
+- **"tshark was not found"**: install Wireshark with the TShark component, or set `WIRESHARK_DIR`.
+- **Check the server:** `.venv\Scripts\python.exe -m wireshark_mcp --check`.
+- **No interfaces are listed:** Windows needs Npcap (it is installed together with Wireshark). On Linux, add yourself to the `wireshark` group.
+- **Slow answers on a large capture:** cut out the part you need first with `filter_capture` or `slice_capture`.
+- **`pip` or Python hangs on Windows:** usually the WMI service is not responding, and a restart helps. The server and `install.py` do not depend on it.
 
-## Для разработчиков
+## Development
 
 ```
 pip install -e ".[dev]"
 pytest -n 4
 ```
 
-Код в `src/wireshark_mcp`: `runner.py` запускает программы Wireshark, `paths.py` проверяет пути, инструменты лежат в `tools/`. Тесты сами создают себе трафик, живая запись проверяется только на loopback.
+The code is in `src/wireshark_mcp`: `runner.py` runs the Wireshark programs, `paths.py` checks paths, and the tools are in `tools/`. The tests create their own traffic, and live capture is tested only on the loopback interface.
 
-## Лицензия
+## License
 
 [MIT](LICENSE)
